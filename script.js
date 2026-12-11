@@ -1,147 +1,184 @@
-function getGrade(percentage) {
-  if (percentage >= 80) return "A+";
-  else if (percentage >= 70) return "A";
-  else if (percentage >= 60) return "B";
-  else if (percentage >= 50) return "C";
-  else if (percentage >= 40) return "D";
-  else if (percentage >= 33) return "E";
-  else return "F";
+let records = JSON.parse(localStorage.getItem("gradewise") || "[]");
+let subjectCount = 0,
+  uniCount = 0;
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
 }
-function getStatus(percentage) {
-  if (percentage >= 33) return "PASS ✅";
-  else return "FAIL ❌";
+function showPage(id, el) {
+  document
+    .querySelectorAll(".page")
+    .forEach((p) => p.classList.remove("active"));
+  document.getElementById("page-" + id).classList.add("active");
+  document
+    .querySelectorAll(".nav")
+    .forEach((n) => n.classList.remove("active"));
+  if (el) el.classList.add("active");
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo(0, 0);
+  if (id === "saved") renderSaved();
+  updateCounts();
 }
-function getSubjectStatus(marks) {
-  if (marks >= 33) return "Pass";
-  else return "Fail";
+function toggleMode() {
+  document.body.classList.toggle("dark");
+  document
+    .querySelectorAll(".modeBtn")
+    .forEach(
+      (b) =>
+        (b.innerText = document.body.classList.contains("dark")
+          ? "☀️ Light Mode"
+          : "🌙 Dark Mode"),
+    );
 }
-
-// --- HISTORY FUNCTIONS (localStorage) ---
-function getHistory() {
-  let data = localStorage.getItem("studentsHistory");
-  if (data) return JSON.parse(data);
-  else return [];
+function addSubject() {
+  subjectCount++;
+  let div = document.createElement("div");
+  div.innerHTML = `<input class="subName" placeholder="Subject ${subjectCount}" style="margin-top:10px"><div class="subRow"><input class="subObt" type="number" placeholder="Obtained Marks"><input class="subTotal" type="number" placeholder="Total Marks"><button class="x" onclick="this.parentElement.parentElement.remove()">×</button></div>`;
+  document.getElementById("subjects").appendChild(div);
 }
-function saveToHistory(student) {
-  let history = getHistory();
-  history.unshift(student); // naya record sab se upar
-  localStorage.setItem("studentsHistory", JSON.stringify(history));
-  showHistory();
+function getGrade(p) {
+  if (p >= 90) return "A+";
+  if (p >= 80) return "A";
+  if (p >= 70) return "B";
+  if (p >= 60) return "C";
+  if (p >= 50) return "D";
+  return "F";
 }
-function showHistory() {
-  let history = getHistory();
-  let table = document.getElementById("historyTable");
-  let noHistory = document.getElementById("noHistory");
-  if (history.length === 0) {
-    table.innerHTML = "";
-    noHistory.style.display = "block";
+function calculateMarks() {
+  let name = document.getElementById("sName").value || "Student";
+  let roll = document.getElementById("sRoll").value || "-";
+  let cls = document.getElementById("sClass").value || "-";
+  let passMark = Number(document.getElementById("sPass").value || 40);
+  let names = [...document.querySelectorAll(".subName")],
+    obts = [...document.querySelectorAll(".subObt")],
+    totals = [...document.querySelectorAll(".subTotal")];
+  if (names.length === 0) {
+    alert("Please add at least 1 subject");
     return;
   }
-  noHistory.style.display = "none";
-  let html = "";
-  history.forEach((s, index) => {
-    html += `<tr><td>${s.name}</td><td>${s.total} / 500</td><td>${s.percentage}%</td><td>${s.grade}</td><td>${s.status}</td><td><button class="btn-del" onclick="deleteOne(${index})">Delete</button></td></tr>`;
-  });
-  table.innerHTML = html;
-}
-function deleteOne(index) {
-  let history = getHistory();
-  history.splice(index, 1);
-  localStorage.setItem("studentsHistory", JSON.stringify(history));
-  showHistory();
-}
-function clearHistory() {
-  if (confirm("Kya aap saara history delete karna chahte hain?")) {
-    localStorage.removeItem("studentsHistory");
-    showHistory();
+  let totalObt = 0,
+    totalMax = 0,
+    allPass = true,
+    rows = "";
+  for (let i = 0; i < names.length; i++) {
+    let o = Number(obts[i].value),
+      t = Number(totals[i].value);
+    if (!names[i].value || isNaN(o) || isNaN(t) || t <= 0 || o < 0 || o > t) {
+      alert("Please enter valid marks");
+      return;
+    }
+    totalObt += o;
+    totalMax += t;
+    if (o < passMark) allPass = false;
+    rows += `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>${names[i].value}</span><b>${o} / ${t}</b></div>`;
   }
+  let perc = (totalObt / totalMax) * 100;
+  let grade = getGrade(perc);
+  let status = perc >= 50 && allPass ? "PASS" : "FAIL";
+  let box = document.getElementById("schoolResult");
+  box.classList.add("show");
+  box.innerHTML = `<p class="small">RESULT CARD</p><h3>${name}</h3><p style="color:#64748b;font-size:13px">${cls} • Roll: ${roll}</p><div class="bigGrade">${grade}</div><b style="color:${status === "PASS" ? "green" : "red"}">${status}</b>${rows}<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><div><small>Total</small><b>${totalObt} / ${totalMax}</b></div><div><small>Percentage</small><b>${perc.toFixed(2)}%</b></div></div><button class="calcBtn" onclick="saveRecord('School','${name}','${roll}','${grade} • ${perc.toFixed(2)}% • ${status}')">💾 Save Record</button>`;
+  box.scrollIntoView({ behavior: "smooth" });
 }
-// Page khulte hi history dikhao
-showHistory();
-
-function calculateResult() {
-  let name = document.getElementById("studentName").value.trim();
-  let urdu = Number(document.getElementById("urdu").value);
-  let math = Number(document.getElementById("math").value);
-  let science = Number(document.getElementById("science").value);
-  let computer = Number(document.getElementById("computer").value);
-  let islamiat = Number(document.getElementById("islamiat").value);
-  let errorMsg = document.getElementById("errorMsg");
-
-  if (name === "") {
-    errorMsg.innerText = "Please Enter Student Name!";
+function resetSchool() {
+  document.getElementById("subjects").innerHTML = "";
+  subjectCount = 0;
+  addSubject();
+  addSubject();
+  addSubject();
+  document.getElementById("schoolResult").classList.remove("show");
+}
+function addUniSubject() {
+  uniCount++;
+  let div = document.createElement("div");
+  div.innerHTML = `<input class="uniName" placeholder="Subject ${uniCount}" style="margin-top:10px"><div class="subRow"><input class="uniObt" type="number" placeholder="Obtained Marks"><input class="uniCred" type="number" placeholder="Credits"><button class="x" onclick="this.parentElement.parentElement.remove()">×</button></div>`;
+  document.getElementById("uniSubjects").appendChild(div);
+}
+function gradePoint(m) {
+  if (m >= 90) return 4.0;
+  if (m >= 85) return 4.0;
+  if (m >= 80) return 3.5;
+  if (m >= 75) return 3.0;
+  if (m >= 70) return 2.5;
+  if (m >= 65) return 2.0;
+  if (m >= 50) return 1.0;
+  return 0.0;
+}
+function calculateGPA() {
+  let name = document.getElementById("uName").value || "Student";
+  let roll = document.getElementById("uRoll").value || "-";
+  let names = [...document.querySelectorAll(".uniName")],
+    obts = [...document.querySelectorAll(".uniObt")],
+    creds = [...document.querySelectorAll(".uniCred")];
+  let totalPoints = 0,
+    totalCred = 0;
+  for (let i = 0; i < names.length; i++) {
+    let m = Number(obts[i].value),
+      c = Number(creds[i].value);
+    if (!names[i].value || isNaN(m) || isNaN(c) || c <= 0) {
+      alert("Enter valid marks & credits");
+      return;
+    }
+    totalPoints += gradePoint(m) * c;
+    totalCred += c;
+  }
+  let gpa = (totalPoints / totalCred).toFixed(2);
+  let box = document.getElementById("uniResult");
+  box.classList.add("show");
+  box.innerHTML = `<p class="small">GPA RESULT</p><h3>${name}</h3><p>${document.getElementById("uSem").value || ""} • Roll: ${roll}</p><div class="bigGrade">${gpa} / 4.00</div><p>Total Credits: ${totalCred}</p><button class="calcBtn" onclick="saveRecord('University','${name}','${roll}','GPA ${gpa}')">💾 Save Record</button>`;
+}
+function resetUni() {
+  document.getElementById("uniSubjects").innerHTML = "";
+  uniCount = 0;
+  addUniSubject();
+  addUniSubject();
+  document.getElementById("uniResult").classList.remove("show");
+}
+function saveRecord(module, name, roll, result) {
+  records.push({ module, name, roll, result });
+  localStorage.setItem("gradewise", JSON.stringify(records));
+  updateCounts();
+  alert("Record Saved! ✅");
+  showPage("saved");
+}
+function renderSaved() {
+  let q = (document.getElementById("search")?.value || "").toLowerCase();
+  let list = document.getElementById("savedList");
+  let filtered = records.filter((r) =>
+    (r.name + " " + r.roll).toLowerCase().includes(q),
+  );
+  if (filtered.length === 0) {
+    list.innerHTML =
+      '<p style="text-align:center;padding:20px;color:#94a3b8">No records saved yet.</p>';
     return;
   }
-  if (
-    document.getElementById("urdu").value === "" ||
-    document.getElementById("math").value === "" ||
-    document.getElementById("science").value === "" ||
-    document.getElementById("computer").value === "" ||
-    document.getElementById("islamiat").value === ""
-  ) {
-    errorMsg.innerText = "Please Enter All Subjects Marks!";
-    return;
-  }
-  if (
-    urdu < 0 ||
-    urdu > 100 ||
-    math < 0 ||
-    math > 100 ||
-    science < 0 ||
-    science > 100 ||
-    computer < 0 ||
-    computer > 100 ||
-    islamiat < 0 ||
-    islamiat > 100
-  ) {
-    errorMsg.innerText = "Marks must be between 0 and 100!";
-    return;
-  }
-  errorMsg.innerText = "";
-
-  let total = urdu + math + science + computer + islamiat;
-  let percentage = (total / 500) * 100;
-  let grade = getGrade(percentage);
-  let status = getStatus(percentage);
-
-  document.getElementById("resultBox").style.display = "block";
-  document.getElementById("resultName").innerText = "Result Card - " + name;
-  document.getElementById("totalMarks").innerText = total + " / 500";
-  document.getElementById("percentage").innerText = percentage.toFixed(2) + "%";
-  document.getElementById("grade").innerText = grade;
-  document.getElementById("status").innerText = status;
-  document.getElementById("progressBar").style.width = percentage + "%";
-
-  let subjects = [
-    { name: "Urdu", marks: urdu },
-    { name: "Mathematics", marks: math },
-    { name: "Science", marks: science },
-    { name: "Computer Science", marks: computer },
-    { name: "Islamiat", marks: islamiat },
-  ];
-  let tableHTML = "";
-  subjects.forEach((sub) => {
-    tableHTML += `<tr><td>${sub.name}</td><td>${sub.marks} / 100</td><td>${getSubjectStatus(sub.marks)}</td></tr>`;
-  });
-  document.getElementById("subjectTable").innerHTML = tableHTML;
-
-  // History me save karo
-  saveToHistory({
-    name: name,
-    total: total,
-    percentage: percentage.toFixed(2),
-    grade: grade,
-    status: status,
-  });
+  list.innerHTML = filtered
+    .map(
+      (r, i) =>
+        `<div style="display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #eee"><div><b>${r.name}</b><br><small>${r.roll} • ${r.module} • ${r.result}</small></div><button onclick="deleteRecord(${i})" style="border:none;background:none;cursor:pointer">🗑️</button></div>`,
+    )
+    .join("");
 }
-
-function resetForm() {
-  document.getElementById("studentName").value = "";
-  document.getElementById("urdu").value = "";
-  document.getElementById("math").value = "";
-  document.getElementById("science").value = "";
-  document.getElementById("computer").value = "";
-  document.getElementById("islamiat").value = "";
-  document.getElementById("resultBox").style.display = "none";
-  document.getElementById("errorMsg").innerText = "";
+function deleteRecord(i) {
+  records.splice(i, 1);
+  localStorage.setItem("gradewise", JSON.stringify(records));
+  renderSaved();
+  updateCounts();
 }
+function clearAll() {
+  records = [];
+  localStorage.removeItem("gradewise");
+  renderSaved();
+  updateCounts();
+}
+function updateCounts() {
+  document.getElementById("countAll").innerText = records.length;
+  document.getElementById("countSchool").innerText = records.filter(
+    (r) => r.module === "School",
+  ).length;
+  document.getElementById("countUni").innerText = records.filter(
+    (r) => r.module === "University",
+  ).length;
+}
+resetSchool();
+resetUni();
+updateCounts();
