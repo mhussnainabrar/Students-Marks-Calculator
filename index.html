@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Marks Calculator | Muhammad Husnain</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🎓 Student Marks Calculator</h1>
+      </header>
+
+      <div class="form-box">
+        <label>Student Name:</label>
+        <input
+          type="text"
+          id="studentName"
+          placeholder="Enter Your Name e.g. Muhammad Husnain"
+        />
+
+        <label>Urdu Marks (Out of 100):</label>
+        <input
+          type="number"
+          id="urdu"
+          placeholder="Enter Marks 0-100"
+          min="0"
+          max="100"
+        />
+
+        <label>Mathematics Marks (Out of 100):</label>
+        <input
+          type="number"
+          id="math"
+          placeholder="Enter Marks 0-100"
+          min="0"
+          max="100"
+        />
+
+        <label>Science Marks (Out of 100):</label>
+        <input
+          type="number"
+          id="science"
+          placeholder="Enter Marks 0-100"
+          min="0"
+          max="100"
+        />
+
+        <label>Computer Science Marks (Out of 100):</label>
+        <input
+          type="number"
+          id="computer"
+          placeholder="Enter Marks 0-100"
+          min="0"
+          max="100"
+        />
+
+        <label>Islamiat Marks (Out of 100):</label>
+        <input
+          type="number"
+          id="islamiat"
+          placeholder="Enter Marks 0-100"
+          min="0"
+          max="100"
+        />
+
+        <div class="buttons">
+          <button onclick="calculateResult()" class="btn-calc">
+            Calculate Result
+          </button>
+          <button onclick="resetForm()" class="btn-reset">Reset</button>
+        </div>
+        <p id="errorMsg" class="error"></p>
+      </div>
+
+      <div id="resultBox" class="result-box" style="display: none">
+        <h2 id="resultName"></h2>
+        <div class="summary">
+          <div class="card">
+            <span>Total Marks</span>
+            <h3 id="totalMarks"></h3>
+          </div>
+          <div class="card">
+            <span>Percentage</span>
+            <h3 id="percentage"></h3>
+          </div>
+          <div class="card">
+            <span>Grade</span>
+            <h3 id="grade"></h3>
+          </div>
+          <div class="card">
+            <span>Status</span>
+            <h3 id="status"></h3>
+          </div>
+        </div>
+        <div class="progress-container">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Marks</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="subjectTable"></tbody>
+        </table>
+      </div>
+
+      <!-- NEW: SAVED HISTORY SECTION -->
+      <div class="history-box">
+        <div class="history-header">
+          <h2>📋 Saved Students History</h2>
+          <button onclick="clearHistory()" class="btn-clear">Clear All</button>
+        </div>
+        <p class="history-note">
+          Jo bhi result calculate hoga, wo yahan save ho jayega. Page refresh
+          karne par bhi rahega.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Total</th>
+              <th>%</th>
+              <th>Grade</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="historyTable"></tbody>
+        </table>
+        <p
+          id="noHistory"
+          style="text-align: center; padding: 15px; color: #636e72"
+        >
+          Abhi koi record save nahi hai.
+        </p>
+      </div>
+
+      <footer>Developed by Muhammad Husnain | mhussnainabrar@gmail.com</footer>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
