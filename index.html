@@ -3,280 +3,287 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Student-Marks-Calculator</title>
+    <title>Husnain Result Portal - Navy & Orange</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <div class="layout">
-      <!-- SIDEBAR -->
-      <aside id="sidebar" class="sidebar">
-        <div class="logo">
-          <span class="logoIcon">G</span> Student-Marks-Calculator
-          <span class="close" onclick="toggleMenu()">✕</span>
+      <!-- SIDEBAR - Design 1 -->
+      <aside id="side">
+        <div class="profile">
+          <div class="avatar">MH</div>
+          <h3>Muhammad Husnain</h3>
+          <p>mhussnainabrar@gmail.com</p>
+          <span class="badge"> My Own Idea</span>
         </div>
-        <p class="menuLabel">MAIN MENU</p>
-        <a class="nav active" onclick="showPage('dashboard', this)"
-          >📊 Dashboard</a
-        >
-        <a class="nav" onclick="showPage('school', this)"
-          >📚 School / College</a
-        >
-        <a class="nav" onclick="showPage('university', this)"
-          >🎓 University GPA</a
-        >
-        <a class="nav" onclick="showPage('saved', this)">🗂️ Saved Records</a>
-        <div class="keepBox">
-          <b>✦ Keep Learning!</b>
-          <p>Small progress every day creates great achievements.</p>
-          <button onclick="showPage('school')">Start Now →</button>
+        <nav>
+          <a class="active" onclick="show('dash', this)">🏠 Dashboard</a>
+          <a onclick="show('school', this)">📚 School / College Marks</a>
+          <a onclick="show('gpa', this)">🎓 GPA & CGPA</a>
+          <a onclick="show('calc', this)">🧮 Scientific Calculator</a>
+          <a onclick="show('saved', this)"
+            >💾 Saved Records <b id="sideCount">0</b></a
+          >
+        </nav>
+        <div class="sideFoot">
+          <p>Designed by<br /><b>Muhammad Husnain</b></p>
+          <p class="mail">📧 mhussnainabrar@gmail.com</p>
         </div>
-        <p class="copy">Student-Marks-Calculator © 2026 • Made by Husnain</p>
       </aside>
 
-      <!-- MAIN -->
-      <main class="main">
-        <button class="menuBtn" onclick="toggleMenu()">☰</button>
+      <main>
+        <header>
+          <button
+            class="ham"
+            onclick="document.getElementById('side').classList.toggle('open')"
+          >
+            ☰
+          </button>
+          <div>
+            <p class="hi">Welcome back,</p>
+            <h1>Muhammad Husnain 👋</h1>
+          </div>
+          <div class="hRight">
+            <input
+              id="topSearch"
+              oninput="quickSearch()"
+              placeholder="🔍 Search student..."
+            /><button class="mode" onclick="toggleMode()">🌙</button>
+          </div>
+        </header>
 
         <!-- DASHBOARD -->
-        <div id="page-dashboard" class="page active">
-          <div class="topBar">
-            <div>
-              <p class="small">ACADEMIC WORKSPACE</p>
-              <h1>Dashboard</h1>
-              <p class="sub">Manage academic performance in one place.</p>
-            </div>
-            <button class="modeBtn" onclick="toggleMode()">🌙 Dark Mode</button>
-          </div>
-
-          <div class="hero">
-            <div>
-              <p class="heroSmall">✦ YOUR ACADEMIC COMPANION</p>
-              <h2>Calculate. Learn. Achieve.</h2>
-              <p class="heroSub">
-                Choose your academic level and calculate results with ease.
-                Fast, accurate & beautiful.
-              </p>
-              <button class="heroBtn" onclick="showPage('school')">
-                Get Started →
-              </button>
-            </div>
-            <div class="heroEmoji">🎓</div>
-          </div>
-
-          <p class="small" style="margin-top: 24px">GET STARTED</p>
-          <h2 class="secTitle">Choose Your Calculator</h2>
-          <div class="grid2">
-            <div class="calcCard">
-              <div class="iconBox pink">📚</div>
-              <p class="tag">SCHOOL & COLLEGE</p>
-              <h3>Marks Calculator</h3>
-              <p class="desc">
-                Calculate total marks, percentage, grades and pass/fail status.
-              </p>
-              <p class="check">
-                ✓ Unlimited subjects<br />✓ Automatic percentage<br />✓ Grade
-                and result card<br />✓ Save student records
-              </p>
-              <button onclick="showPage('school')">Open Calculator →</button>
-            </div>
-            <div class="calcCard">
-              <div class="iconBox blue">🎓</div>
-              <p class="tag">UNIVERSITY</p>
-              <h3>GPA & CGPA Calculator</h3>
-              <p class="desc">
-                Calculate semester GPA using subject marks and credit hours.
-              </p>
-              <p class="check">
-                ✓ Unlimited subjects<br />✓ Credit hours and grade points<br />✓
-                Semester GPA<br />✓ Multiple semester CGPA
-              </p>
-              <button onclick="showPage('university')">
-                Open Calculator →
-              </button>
-            </div>
-          </div>
-          <div class="grid3">
+        <div id="p-dash" class="page active">
+          <div class="statsRow">
             <div class="stat">
-              <span>📁</span>
-              <p>Saved Records</p>
-              <b id="countAll">0</b><small>Student results</small>
-            </div>
-            <div class="stat">
-              <span>📚</span>
-              <p>School Results</p>
-              <b id="countSchool">0</b><small>Saved calculations</small>
+              <span>📄</span>
+              <div><small>Total Calculations</small><b id="cTotal">0</b></div>
             </div>
             <div class="stat">
               <span>🎓</span>
-              <p>University Results</p>
-              <b id="countUni">0</b><small>Saved calculations</small>
+              <div><small>GPA Records</small><b id="cGpa">0</b></div>
+            </div>
+            <div class="stat">
+              <span>💾</span>
+              <div><small>Saved Records</small><b id="cSaved">0</b></div>
+            </div>
+            <div class="stat orange">
+              <span>📈</span>
+              <div><small>Average Score</small><b id="cAvg">0%</b></div>
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <h3>Quick Actions</h3>
+              <p class="sub">Apna kaam yahan se start karo</p>
+              <button class="btn" onclick="show('school')">
+                + New Marks Entry →</button
+              ><button class="btn2" onclick="show('gpa')">
+                Calculate GPA / CGPA →</button
+              ><button class="btn2" onclick="show('calc')">
+                Open Scientific Calculator →
+              </button>
+              <div class="myIdea">
+                <b>💡 My Own Idea:</b><br />Is portal me tum apne subjects khud
+                add / delete kar sakte ho. GPA ke liye Credit Hours tum khud
+                batate ho, portal khud calculate karta hai.
+              </div>
+            </div>
+            <div class="card">
+              <h3>Latest Result Preview</h3>
+              <p class="sub">Last saved record ka circle chart</p>
+              <div class="circleWrap">
+                <div class="circle" id="dashCircle">
+                  <span id="dashPerc">0%</span>
+                </div>
+                <div>
+                  <b id="dashName">No Record Yet</b>
+                  <p id="dashDetail">Abhi koi record save nahi hua</p>
+                  <button class="smallBtn" onclick="show('saved')">
+                    View All →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <h2 class="sec">Choose Your Tool</h2>
+          <div class="grid3">
+            <div class="tool">
+              <div class="ic blue">📚</div>
+              <h3>School Marks</h3>
+              <p>
+                Apne subjects add karo, marks daalo, Total, % , Grade, Pass/Fail
+                + Circle Chart.
+              </p>
+              <button onclick="show('school')">Open →</button>
+            </div>
+            <div class="tool">
+              <div class="ic orangeBg">🎓</div>
+              <h3>GPA / CGPA</h3>
+              <p>Marks + Credit Hours se GPA, phir Semesters se CGPA.</p>
+              <button onclick="show('gpa')">Open →</button>
+            </div>
+            <div class="tool">
+              <div class="ic dark">🧮</div>
+              <h3>Scientific Calc</h3>
+              <p>sin, cos, tan, log, √, x², x!, π, % sab kuch.</p>
+              <button onclick="show('calc')">Open →</button>
             </div>
           </div>
         </div>
 
         <!-- SCHOOL -->
-        <div id="page-school" class="page">
-          <div class="topBar">
+        <div id="p-school" class="page">
+          <div class="pageHead">
             <div>
-              <p class="small">ACADEMIC WORKSPACE</p>
-              <h1>School / College</h1>
-              <p class="sub">Calculate student marks and academic results.</p>
+              <p class="small">SCHOOL & COLLEGE</p>
+              <h1>Marks Calculator</h1>
             </div>
-            <button class="modeBtn" onclick="toggleMode()">🌙 Dark Mode</button>
-          </div>
-          <div class="hero smallHero">
-            <div>
-              <p class="heroSmall">SCHOOL & COLLEGE MODULE</p>
-              <h3>Student Marks Calculator</h3>
-              <p class="heroSub">
-                Enter student details and add as many subjects as required.
-              </p>
-            </div>
-            <div class="heroEmoji">📚</div>
+            <button class="mode" onclick="toggleMode()">🌙</button>
           </div>
           <div class="grid2">
-            <div class="formCard">
-              <p class="small">STEP 01</p>
-              <h3>Student Information 👤</h3>
-              <label>Student Name</label
-              ><input id="sName" placeholder="Enter student name" />
-              <label>Roll Number</label
-              ><input id="sRoll" placeholder="Roll number" />
-              <label>Class / Grade</label
-              ><input id="sClass" placeholder="e.g. Class 10" />
-              <label>Passing Marks Per Subject</label
-              ><input id="sPass" type="number" value="40" />
-            </div>
-            <div class="formCard">
-              <div class="stepHead">
-                <div>
-                  <p class="small">STEP 02</p>
-                  <h3>Subject Details</h3>
-                </div>
-                <button class="addBtn" onclick="addSubject()">
-                  + Add Subject
-                </button>
+            <div class="card">
+              <h3>1. Student Details</h3>
+              <label>Student Name *</label
+              ><input id="sName" placeholder="e.g. Muhammad Husnain" /><label
+                >Roll Number *</label
+              ><input id="sRoll" placeholder="e.g. 101" /><label>Class</label
+              ><input id="sClass" placeholder="e.g. Class 10" /><label
+                >Email (Optional)</label
+              ><input id="sEmail" placeholder="mhussnainabrar@gmail.com" />
+              <div class="myIdea">
+                <b>💡 My Idea:</b><br />Neeche tum apne subjects khud likh sakte
+                ho. Jo subject nahi chahiye usko 🗑️ se delete kar do.
               </div>
-              <div id="subjects"></div>
-              <button class="calcBtn" onclick="calculateMarks()">
-                Calculate Result →
-              </button>
-              <button class="resetBtn" onclick="resetSchool()">↺ Reset</button>
-              <div id="schoolResult" class="resultBox"></div>
+            </div>
+            <div class="card">
+              <h3>2. Your Subjects - Add / Delete</h3>
+              <p class="sub">Subject Name + Total Marks + Obtained Marks</p>
+              <div id="schoolSubs"></div>
+              <button class="addBtn" onclick="addSchoolSub()">
+                + Add New Subject</button
+              ><button class="btn" onclick="calcSchool()">
+                Make My Report Card →</button
+              ><button class="btn2" onclick="clearSchool()">Clear All</button>
             </div>
           </div>
-          <div class="formCard">
-            <p class="small">GRADING GUIDE</p>
-            <h3>Percentage Scale</h3>
-            <div class="gradeGrid">
-              <div class="gradeRow">
-                <span class="g green">A+</span><span>90% - 100%</span>
-              </div>
-              <div class="gradeRow">
-                <span class="g blue">A</span><span>80% - 89.99%</span>
-              </div>
-              <div class="gradeRow">
-                <span class="g purple">B</span><span>70% - 79.99%</span>
-              </div>
-              <div class="gradeRow">
-                <span class="g yellow">C</span><span>60% - 69.99%</span>
-              </div>
-              <div class="gradeRow">
-                <span class="g orange">D</span><span>50% - 59.99%</span>
-              </div>
-              <div class="gradeRow">
-                <span class="g red">F</span><span>Below 50%</span>
+          <div id="schoolRes" class="report"></div>
+        </div>
+
+        <!-- GPA -->
+        <div id="p-gpa" class="page">
+          <div class="pageHead">
+            <div>
+              <p class="small">UNIVERSITY</p>
+              <h1>GPA & CGPA Calculator</h1>
+            </div>
+            <button class="mode" onclick="toggleMode()">🌙</button>
+          </div>
+          <div class="grid2">
+            <div class="card">
+              <h3>1. Student Details</h3>
+              <label>Student Name *</label
+              ><input id="gName" placeholder="Muhammad Husnain" /><label
+                >Roll Number *</label
+              ><input id="gRoll" placeholder="Roll" /><label>Email</label
+              ><input
+                id="gEmail"
+                placeholder="mhussnainabrar@gmail.com"
+              /><label>Semester</label
+              ><input id="gSem" placeholder="e.g. Semester 1" />
+              <div class="myIdea">
+                <b>💡 Credit Hours:</b><br />Tum har subject ke Credit Hours
+                khud batayoge. GPA = (Grade Point × Credit Hours) / Total Credit
+                Hours
               </div>
             </div>
-            <div class="note">
-              ✓ <b>Passing criteria</b> — At least 50% overall and minimum
-              passing marks in every subject.
+            <div class="card">
+              <h3>2. Subjects + Marks + Credit Hours</h3>
+              <div id="gpaSubs"></div>
+              <button class="addBtn" onclick="addGpa()">+ Add Subject</button
+              ><button class="btn" onclick="calcGPA()">Calculate GPA →</button
+              ><button class="btn2" onclick="clearGpa()">Clear</button>
+              <div id="gpaRes" class="miniRes"></div>
             </div>
+          </div>
+          <div class="card">
+            <h3>CGPA Calculator - Multiple Semesters</h3>
+            <p class="sub">
+              Har semester ka GPA + uske Total Credit Hours daalo
+            </p>
+            <div id="cgpaRows"></div>
+            <button class="addBtn" onclick="addCgpa()">+ Add Semester</button
+            ><button class="btn" onclick="calcCGPA()">Calculate CGPA →</button>
+            <div id="cgpaRes" class="miniRes"></div>
           </div>
         </div>
 
-        <!-- UNIVERSITY -->
-        <div id="page-university" class="page">
-          <div class="topBar">
+        <!-- CALC -->
+        <div id="p-calc" class="page">
+          <div class="pageHead">
             <div>
-              <p class="small">ACADEMIC WORKSPACE</p>
-              <h1>University GPA</h1>
-              <p class="sub">Calculate semester GPA and combined CGPA.</p>
+              <p class="small">SCIENTIFIC CALCULATOR</p>
+              <h1>Scientific + Simple Calculator</h1>
             </div>
-            <button class="modeBtn" onclick="toggleMode()">🌙 Dark Mode</button>
-          </div>
-          <div class="hero smallHero">
-            <div>
-              <p class="heroSmall">UNIVERSITY MODULE</p>
-              <h3>GPA & CGPA Calculator</h3>
-              <p class="heroSub">
-                Calculate your semester GPA and track your academic progress.
-              </p>
-            </div>
-            <div class="heroEmoji">🎓</div>
+            <button class="mode" onclick="toggleMode()">🌙</button>
           </div>
           <div class="grid2">
-            <div class="formCard">
-              <p class="small">STEP 01</p>
-              <h3>Student Information 👤</h3>
-              <label>Student Name</label
-              ><input id="uName" placeholder="Enter student name" />
-              <label>Roll Number</label
-              ><input id="uRoll" placeholder="University roll number" />
-              <label>Semester</label
-              ><input id="uSem" placeholder="e.g. Semester 1" />
-            </div>
-            <div class="formCard">
-              <div class="stepHead">
-                <div>
-                  <p class="small">STEP 02</p>
-                  <h3>University Subjects</h3>
-                </div>
-                <button class="addBtn" onclick="addUniSubject()">
-                  + Add Subject
+            <div class="calcCard">
+              <div class="tabs">
+                <button
+                  id="tabSimple"
+                  class="tab"
+                  onclick="setCalcMode('simple')"
+                >
+                  Simple</button
+                ><button
+                  id="tabSci"
+                  class="tab active"
+                  onclick="setCalcMode('sci')"
+                >
+                  Scientific ★
                 </button>
               </div>
-              <div id="uniSubjects"></div>
-              <button class="calcBtn" onclick="calculateGPA()">
-                Calculate GPA →
+              <input id="calcDisplay" readonly value="0" />
+              <div class="calcBtns" id="calcBtns"></div>
+              <button class="btn" onclick="saveCalc()">
+                💾 Save This Calculation
               </button>
-              <button class="resetBtn" onclick="resetUni()">↺ Reset</button>
-              <div id="uniResult" class="resultBox"></div>
+            </div>
+            <div class="card">
+              <h3>Calculation History</h3>
+              <p class="sub">
+                History pe click karo to wapas display me aa jayegi
+              </p>
+              <div id="calcHistory"></div>
+              <button class="btn2" onclick="clearCalcHistory()">
+                Clear History
+              </button>
             </div>
           </div>
         </div>
 
         <!-- SAVED -->
-        <div id="page-saved" class="page">
-          <p class="small">ACADEMIC WORKSPACE</p>
+        <div id="p-saved" class="page">
+          <p class="small">SAVED DATA</p>
           <h1>Saved Records</h1>
-          <p class="sub">Search and manage your saved academic results.</p>
-          <div class="hero smallHero">
-            <div>
-              <p class="heroSmall">YOUR SAVED DATA</p>
-              <h3>Student Records</h3>
-              <p class="heroSub">
-                View, search and manage saved academic results.
-              </p>
-            </div>
-            <div class="heroEmoji">📋</div>
-          </div>
-          <div class="formCard">
-            <p class="small">RECORD MANAGEMENT</p>
-            <h3>Saved Results</h3>
+          <p class="sub">By Muhammad Husnain • mhussnainabrar@gmail.com</p>
+          <div class="card">
             <input
               id="search"
               oninput="renderSaved()"
-              placeholder="Search by student name or roll number..."
+              placeholder="Search by name or roll number..."
             />
             <div id="savedList"></div>
-            <button class="resetBtn" onclick="clearAll()">
+            <button class="btn2" onclick="clearAllSaved()">
               Clear All Records
             </button>
           </div>
         </div>
-        <p class="footer">
-          Made with ♥ for better learning • <b>Student-Marks-Calculator</b> • Muhammad Husnain
+
+        <p class="foot">
+          Designed & Coded by <b>Muhammad Husnain</b> • mhussnainabrar@gmail.com
+          • My Own Original Idea • Week 4 Task
         </p>
       </main>
     </div>

@@ -1,184 +1,67 @@
-let records = JSON.parse(localStorage.getItem("gradewise") || "[]");
-let subjectCount = 0,
-  uniCount = 0;
-function toggleMenu() {
-  document.getElementById("sidebar").classList.toggle("open");
+let records = JSON.parse(localStorage.getItem('husnainRecords') || '[]');
+let calcHist = JSON.parse(localStorage.getItem('calcHist') || '[]');
+let calcMode = 'sci', expr = '';
+const MY_NAME = 'Muhammad Husnain', MY_EMAIL = 'mhussnainabrar@gmail.com';
+function show(id, el) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById('p-' + id).classList.add('active'); if (el) { document.querySelectorAll('aside nav a').forEach(a => a.classList.remove('active')); el.classList.add('active'); } document.getElementById('side').classList.remove('open'); window.scrollTo(0, 0); updateStats(); if (id === 'saved') renderSaved(); if (id === 'calc') renderCalc(); }
+function toggleMode() { document.body.classList.toggle('dark'); let d = document.body.classList.contains('dark'); document.querySelectorAll('.mode').forEach(b => b.innerText = d ? '☀️' : '🌙'); }
+function getGrade(p) { if (p >= 90) return 'A+'; if (p >= 80) return 'A'; if (p >= 70) return 'B'; if (p >= 60) return 'C'; if (p >= 50) return 'D'; return 'F'; }
+// SCHOOL - Custom Subjects Add/Delete
+function addSchoolSub(name = '', total = 100, obt = '') { let d = document.createElement('div'); d.className = 'subRow'; d.style.cssText = 'display:flex;gap:6px;margin-top:8px'; d.innerHTML = `<input class="schName" placeholder="Subject Name" value="${name}" style="flex:2"><input class="schTotal" type="number" placeholder="Total" value="${total}" style="flex:1"><input class="schObt" type="number" placeholder="Obtained" value="${obt}" style="flex:1"><button onclick="this.parentElement.remove()" style="border:none;background:#fee2e2;border-radius:8px;padding:0 10px;cursor:pointer">🗑️</button>`; document.getElementById('schoolSubs').appendChild(d); }
+function calcSchool() {
+  let name = document.getElementById('sName').value.trim(), roll = document.getElementById('sRoll').value.trim(), cls = document.getElementById('sClass').value.trim();
+  if (!name || !roll) { alert('Please enter Name and Roll Number'); return; }
+  let names = [...document.querySelectorAll('.schName')], totals = [...document.querySelectorAll('.schTotal')], obts = [...document.querySelectorAll('.schObt')];
+  if (names.length === 0) { alert('Add at least 1 subject'); return; }
+  let total = 0, totalMax = 0, bars = '';
+  for (let i = 0; i < names.length; i++) { let n = names[i].value.trim(), tm = Number(totals[i].value), ob = Number(obts[i].value); if (!n || isNaN(tm) || isNaN(ob) || tm <= 0 || ob < 0 || ob > tm) { alert('Enter valid Subject Name, Total & Obtained marks for all subjects'); return; } total += ob; totalMax += tm; let pct = (ob / tm * 100).toFixed(1); bars += `<div class="barRow"><p><span>${n}</span><b>${ob} / ${tm} (${pct}%)</b></p><div class="bar"><div style="width:${pct}%"></div></div></div>`; }
+  let perc = (total / totalMax) * 100; let grade = getGrade(perc); let status = perc >= 50 ? 'PASS' : 'FAIL';
+  let box = document.getElementById('schoolRes'); box.classList.add('show');
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px"><div><p class="small">REPORT CARD • ${MY_NAME}</p><h2>${name}</h2><p>Roll: ${roll} | Class: ${cls} | Email: ${document.getElementById('sEmail').value || MY_EMAIL}</p></div><div style="text-align:center"><div style="font-size:36px;font-weight:900;color:#ff6b00">${grade}</div><b style="color:${status === 'PASS' ? 'green' : 'red'}">${status}</b></div></div><div style="display:flex;gap:14px;align-items:center;margin:16px 0"><div class="circle"><span>${perc.toFixed(1)}%</span></div><div><b>Total: ${total} / ${totalMax}</b><br>Percentage: ${perc.toFixed(2)}%<br>Grade: ${grade} • Status: ${status}</div></div>${bars}<button class="btn" onclick="saveRecord('School Marks','${name}','${roll}','${grade} • ${perc.toFixed(2)}% • ${status} • ${total}/${totalMax}')">💾 Save Record</button>`;
+  box.scrollIntoView({ behavior: 'smooth' });
 }
-function showPage(id, el) {
-  document
-    .querySelectorAll(".page")
-    .forEach((p) => p.classList.remove("active"));
-  document.getElementById("page-" + id).classList.add("active");
-  document
-    .querySelectorAll(".nav")
-    .forEach((n) => n.classList.remove("active"));
-  if (el) el.classList.add("active");
-  document.getElementById("sidebar").classList.remove("open");
-  window.scrollTo(0, 0);
-  if (id === "saved") renderSaved();
-  updateCounts();
+function clearSchool() { document.getElementById('schoolSubs').innerHTML = '';['sName', 'sRoll', 'sClass', 'sEmail'].forEach(id => document.getElementById(id).value = ''); addSchoolSub('Mathematics', 100, ''); addSchoolSub('Science', 100, ''); addSchoolSub('English', 100, ''); document.getElementById('schoolRes').classList.remove('show'); }
+// GPA - Credit Hours tum batayoge
+function addGpa() { let d = document.createElement('div'); d.innerHTML = `<input class="gSub" placeholder="Subject Name" style="margin-top:10px"><div style="display:flex;gap:6px;margin-top:6px"><input class="gMark" type="number" placeholder="Marks 0-100"><input class="gCred" type="number" placeholder="Credit Hours"><button onclick="this.parentElement.parentElement.remove()" style="border:none;background:#fee2e2;border-radius:8px;padding:0 10px;cursor:pointer">🗑️</button></div>`; document.getElementById('gpaSubs').appendChild(d); }
+function gradePoint(m) { if (m >= 90) return 4.0; if (m >= 85) return 3.7; if (m >= 80) return 3.3; if (m >= 75) return 3.0; if (m >= 70) return 2.5; if (m >= 65) return 2.0; if (m >= 50) return 1.0; return 0; }
+function calcGPA() {
+  let name = document.getElementById('gName').value.trim(), roll = document.getElementById('gRoll').value.trim();
+  if (!name || !roll) { alert('Enter Name & Roll'); return; }
+  let marks = [...document.querySelectorAll('.gMark')], creds = [...document.querySelectorAll('.gCred')], subs = [...document.querySelectorAll('.gSub')];
+  if (marks.length === 0) { alert('Add at least 1 subject'); return; }
+  let points = 0, totalCred = 0;
+  for (let i = 0; i < marks.length; i++) { let m = Number(marks[i].value), c = Number(creds[i].value); if (!subs[i].value || isNaN(m) || isNaN(c) || c <= 0 || m < 0 || m > 100) { alert('Enter valid Subject, Marks & Credit Hours'); return; } points += gradePoint(m) * c; totalCred += c; }
+  let gpa = (points / totalCred).toFixed(2);
+  let box = document.getElementById('gpaRes'); box.classList.add('show');
+  box.innerHTML = `<h3>${gpa} / 4.00 GPA</h3><p>${name} • ${document.getElementById('gEmail').value || MY_EMAIL} • Semester: ${document.getElementById('gSem').value || '-'} • Total Credits: ${totalCred}</p><button class="btn" onclick="saveRecord('University GPA','${name}','${roll}','GPA ${gpa} • Credits ${totalCred}')">💾 Save GPA</button>`;
 }
-function toggleMode() {
-  document.body.classList.toggle("dark");
-  document
-    .querySelectorAll(".modeBtn")
-    .forEach(
-      (b) =>
-        (b.innerText = document.body.classList.contains("dark")
-          ? "☀️ Light Mode"
-          : "🌙 Dark Mode"),
-    );
+function clearGpa() { document.getElementById('gpaSubs').innerHTML = ''; addGpa(); addGpa(); document.getElementById('gpaRes').classList.remove('show'); }
+function addCgpa() { let d = document.createElement('div'); d.innerHTML = `<div style="display:flex;gap:6px;margin-top:8px"><input class="cGpa" type="number" step="0.01" placeholder="Semester GPA"><input class="cCred" type="number" placeholder="Total Credit Hours"><button onclick="this.parentElement.remove()" style="border:none;background:#fee2e2;border-radius:8px;padding:0 8px">🗑️</button></div>`; document.getElementById('cgpaRows').appendChild(d); }
+function calcCGPA() { let gpas = [...document.querySelectorAll('.cGpa')], creds = [...document.querySelectorAll('.cCred')]; let p = 0, c = 0; for (let i = 0; i < gpas.length; i++) { let g = Number(gpas[i].value), cr = Number(creds[i].value); if (isNaN(g) || isNaN(cr) || cr <= 0) { alert('Enter valid GPA & Credit Hours'); return; } p += g * cr; c += cr; } let cgpa = (p / c).toFixed(2); let box = document.getElementById('cgpaRes'); box.classList.add('show'); box.innerHTML = `<h3>Final CGPA: ${cgpa} / 4.00</h3><p>Total Credits: ${c} • By ${MY_NAME} • ${MY_EMAIL}</p><button class="btn" onclick="saveRecord('CGPA','${document.getElementById('gName').value || MY_NAME}','${document.getElementById('gRoll').value || '-'}','CGPA ${cgpa} • Credits ${c}')">💾 Save CGPA</button>`; }
+// SCIENTIFIC CALC
+function setCalcMode(m) { calcMode = m; document.getElementById('tabSimple').classList.toggle('active', m === 'simple'); document.getElementById('tabSci').classList.toggle('active', m === 'sci'); renderCalc(); }
+function renderCalc() {
+  let simple = ['7', '8', '9', '÷', 'C', '4', '5', '6', '×', '⌫', '1', '2', '3', '-', '%', '0', '.', '=', '+', '(', ')'];
+  let sci = ['sin', 'cos', 'tan', 'log', 'ln', '√', 'x²', 'x³', 'x!', 'π', 'e', '%', '7', '8', '9', '÷', '(', '4', '5', '6', '×', ')', '1', '2', '3', '-', 'C', '0', '.', '=', '+', '⌫'];
+  let list = calcMode === 'simple' ? simple : sci;
+  document.getElementById('calcBtns').innerHTML = list.map(b => { let cls = b === '=' ? 'eq' : ['sin', 'cos', 'tan', 'log', 'ln', '√', 'x²', 'x³', 'x!', 'π', 'e'].includes(b) ? 'sci' : ''; return `<button class="${cls}" onclick="press('${b}')">${b}</button>`; }).join('');
+  let h = document.getElementById('calcHistory'); h.innerHTML = calcHist.length ? calcHist.slice().reverse().map(x => `<div onclick="useHist('${x}')" style="padding:10px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;cursor:pointer"><span>${x}</span><b>↩</b></div>`).join('') : '<p style="color:#94a3b8">No history yet</p>';
 }
-function addSubject() {
-  subjectCount++;
-  let div = document.createElement("div");
-  div.innerHTML = `<input class="subName" placeholder="Subject ${subjectCount}" style="margin-top:10px"><div class="subRow"><input class="subObt" type="number" placeholder="Obtained Marks"><input class="subTotal" type="number" placeholder="Total Marks"><button class="x" onclick="this.parentElement.parentElement.remove()">×</button></div>`;
-  document.getElementById("subjects").appendChild(div);
+function fact(n) { if (n < 0 || n > 170) return NaN; if (n === 0 || n === 1) return 1; let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+function press(b) {
+  let d = document.getElementById('calcDisplay');
+  if (b === 'C') { expr = ''; d.value = '0'; return; } if (b === '⌫') { expr = expr.slice(0, -1); d.value = expr || '0'; return; }
+  if (b === '=') { try { let e = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, '3.1415926535').replace(/e/g, '2.718281828'); let res = eval(e); if (isNaN(res)) throw 'err'; calcHist.push(expr + ' = ' + res); localStorage.setItem('calcHist', JSON.stringify(calcHist)); expr = String(res); d.value = res; renderCalc(); } catch (e) { d.value = 'Error'; expr = ''; } return; }
+  if (b === 'sin') { expr += 'Math.sin((Math.PI/180)*'; d.value = expr; return; } if (b === 'cos') { expr += 'Math.cos((Math.PI/180)*'; d.value = expr; return; } if (b === 'tan') { expr += 'Math.tan((Math.PI/180)*'; d.value = expr; return; } if (b === 'log') { expr += 'Math.log10('; d.value = expr; return; } if (b === 'ln') { expr += 'Math.log('; d.value = expr; return; } if (b === '√') { expr += 'Math.sqrt('; d.value = expr; return; } if (b === 'x²') { expr += '**2'; d.value = expr; return; } if (b === 'x³') { expr += '**3'; d.value = expr; return; }
+  if (b === 'x!') { let m = expr.match(/(\d+)$/); if (m) { let f = fact(Number(m[1])); expr = expr.replace(/(\d+)$/, String(f)); d.value = expr; } return; }
+  expr += b; d.value = expr;
 }
-function getGrade(p) {
-  if (p >= 90) return "A+";
-  if (p >= 80) return "A";
-  if (p >= 70) return "B";
-  if (p >= 60) return "C";
-  if (p >= 50) return "D";
-  return "F";
-}
-function calculateMarks() {
-  let name = document.getElementById("sName").value || "Student";
-  let roll = document.getElementById("sRoll").value || "-";
-  let cls = document.getElementById("sClass").value || "-";
-  let passMark = Number(document.getElementById("sPass").value || 40);
-  let names = [...document.querySelectorAll(".subName")],
-    obts = [...document.querySelectorAll(".subObt")],
-    totals = [...document.querySelectorAll(".subTotal")];
-  if (names.length === 0) {
-    alert("Please add at least 1 subject");
-    return;
-  }
-  let totalObt = 0,
-    totalMax = 0,
-    allPass = true,
-    rows = "";
-  for (let i = 0; i < names.length; i++) {
-    let o = Number(obts[i].value),
-      t = Number(totals[i].value);
-    if (!names[i].value || isNaN(o) || isNaN(t) || t <= 0 || o < 0 || o > t) {
-      alert("Please enter valid marks");
-      return;
-    }
-    totalObt += o;
-    totalMax += t;
-    if (o < passMark) allPass = false;
-    rows += `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eee"><span>${names[i].value}</span><b>${o} / ${t}</b></div>`;
-  }
-  let perc = (totalObt / totalMax) * 100;
-  let grade = getGrade(perc);
-  let status = perc >= 50 && allPass ? "PASS" : "FAIL";
-  let box = document.getElementById("schoolResult");
-  box.classList.add("show");
-  box.innerHTML = `<p class="small">RESULT CARD</p><h3>${name}</h3><p style="color:#64748b;font-size:13px">${cls} • Roll: ${roll}</p><div class="bigGrade">${grade}</div><b style="color:${status === "PASS" ? "green" : "red"}">${status}</b>${rows}<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px"><div><small>Total</small><b>${totalObt} / ${totalMax}</b></div><div><small>Percentage</small><b>${perc.toFixed(2)}%</b></div></div><button class="calcBtn" onclick="saveRecord('School','${name}','${roll}','${grade} • ${perc.toFixed(2)}% • ${status}')">💾 Save Record</button>`;
-  box.scrollIntoView({ behavior: "smooth" });
-}
-function resetSchool() {
-  document.getElementById("subjects").innerHTML = "";
-  subjectCount = 0;
-  addSubject();
-  addSubject();
-  addSubject();
-  document.getElementById("schoolResult").classList.remove("show");
-}
-function addUniSubject() {
-  uniCount++;
-  let div = document.createElement("div");
-  div.innerHTML = `<input class="uniName" placeholder="Subject ${uniCount}" style="margin-top:10px"><div class="subRow"><input class="uniObt" type="number" placeholder="Obtained Marks"><input class="uniCred" type="number" placeholder="Credits"><button class="x" onclick="this.parentElement.parentElement.remove()">×</button></div>`;
-  document.getElementById("uniSubjects").appendChild(div);
-}
-function gradePoint(m) {
-  if (m >= 90) return 4.0;
-  if (m >= 85) return 4.0;
-  if (m >= 80) return 3.5;
-  if (m >= 75) return 3.0;
-  if (m >= 70) return 2.5;
-  if (m >= 65) return 2.0;
-  if (m >= 50) return 1.0;
-  return 0.0;
-}
-function calculateGPA() {
-  let name = document.getElementById("uName").value || "Student";
-  let roll = document.getElementById("uRoll").value || "-";
-  let names = [...document.querySelectorAll(".uniName")],
-    obts = [...document.querySelectorAll(".uniObt")],
-    creds = [...document.querySelectorAll(".uniCred")];
-  let totalPoints = 0,
-    totalCred = 0;
-  for (let i = 0; i < names.length; i++) {
-    let m = Number(obts[i].value),
-      c = Number(creds[i].value);
-    if (!names[i].value || isNaN(m) || isNaN(c) || c <= 0) {
-      alert("Enter valid marks & credits");
-      return;
-    }
-    totalPoints += gradePoint(m) * c;
-    totalCred += c;
-  }
-  let gpa = (totalPoints / totalCred).toFixed(2);
-  let box = document.getElementById("uniResult");
-  box.classList.add("show");
-  box.innerHTML = `<p class="small">GPA RESULT</p><h3>${name}</h3><p>${document.getElementById("uSem").value || ""} • Roll: ${roll}</p><div class="bigGrade">${gpa} / 4.00</div><p>Total Credits: ${totalCred}</p><button class="calcBtn" onclick="saveRecord('University','${name}','${roll}','GPA ${gpa}')">💾 Save Record</button>`;
-}
-function resetUni() {
-  document.getElementById("uniSubjects").innerHTML = "";
-  uniCount = 0;
-  addUniSubject();
-  addUniSubject();
-  document.getElementById("uniResult").classList.remove("show");
-}
-function saveRecord(module, name, roll, result) {
-  records.push({ module, name, roll, result });
-  localStorage.setItem("gradewise", JSON.stringify(records));
-  updateCounts();
-  alert("Record Saved! ✅");
-  showPage("saved");
-}
-function renderSaved() {
-  let q = (document.getElementById("search")?.value || "").toLowerCase();
-  let list = document.getElementById("savedList");
-  let filtered = records.filter((r) =>
-    (r.name + " " + r.roll).toLowerCase().includes(q),
-  );
-  if (filtered.length === 0) {
-    list.innerHTML =
-      '<p style="text-align:center;padding:20px;color:#94a3b8">No records saved yet.</p>';
-    return;
-  }
-  list.innerHTML = filtered
-    .map(
-      (r, i) =>
-        `<div style="display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #eee"><div><b>${r.name}</b><br><small>${r.roll} • ${r.module} • ${r.result}</small></div><button onclick="deleteRecord(${i})" style="border:none;background:none;cursor:pointer">🗑️</button></div>`,
-    )
-    .join("");
-}
-function deleteRecord(i) {
-  records.splice(i, 1);
-  localStorage.setItem("gradewise", JSON.stringify(records));
-  renderSaved();
-  updateCounts();
-}
-function clearAll() {
-  records = [];
-  localStorage.removeItem("gradewise");
-  renderSaved();
-  updateCounts();
-}
-function updateCounts() {
-  document.getElementById("countAll").innerText = records.length;
-  document.getElementById("countSchool").innerText = records.filter(
-    (r) => r.module === "School",
-  ).length;
-  document.getElementById("countUni").innerText = records.filter(
-    (r) => r.module === "University",
-  ).length;
-}
-resetSchool();
-resetUni();
-updateCounts();
+function useHist(x) { let ans = x.split(' = ')[1]; expr = ans; document.getElementById('calcDisplay').value = ans; }
+function saveCalc() { let v = document.getElementById('calcDisplay').value; saveRecord('Scientific Calculator', 'Calculator', '-', 'Result: ' + v + ' • By ' + MY_NAME); }
+function clearCalcHistory() { calcHist = []; localStorage.removeItem('calcHist'); renderCalc(); }
+function saveRecord(module, name, roll, result) { records.push({ module, name, roll, result }); localStorage.setItem('husnainRecords', JSON.stringify(records)); updateStats(); alert('Saved! ✅'); show('saved'); }
+function renderSaved() { let q = (document.getElementById('search')?.value || '').toLowerCase(); let list = document.getElementById('savedList'); let f = records.filter(r => (r.name + ' ' + r.roll).toLowerCase().includes(q)); if (!f.length) { list.innerHTML = '<p style="text-align:center;padding:20px;color:#94a3b8">No records yet</p>'; return; } list.innerHTML = f.map((r, i) => `<div style="display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #eee"><div><b>${r.name}</b><br><small>${r.roll} • ${r.module} • ${r.result}</small></div><button onclick="delRec(${i})" style="border:none;background:none;cursor:pointer">🗑️</button></div>`).join(''); }
+function delRec(i) { records.splice(i, 1); localStorage.setItem('husnainRecords', JSON.stringify(records)); renderSaved(); updateStats(); }
+function clearAllSaved() { records = []; localStorage.removeItem('husnainRecords'); renderSaved(); updateStats(); }
+function quickSearch() { let q = document.getElementById('topSearch').value; document.getElementById('search').value = q; if (q) { show('saved'); renderSaved(); } }
+function updateStats() { document.getElementById('cTotal').innerText = records.length; document.getElementById('cSaved').innerText = records.length; document.getElementById('sideCount').innerText = records.length; document.getElementById('cGpa').innerText = records.filter(r => r.module.includes('GPA') || r.module.includes('CGPA')).length; let nums = records.map(r => { let m = r.result.match(/(\d+\.\d+)%/); return m ? Number(m[1]) : 0; }); let avg = nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) : 0; document.getElementById('cAvg').innerText = avg + '%'; if (records.length) { let last = records[records.length - 1]; document.getElementById('dashName').innerText = last.name; document.getElementById('dashDetail').innerText = last.module + ' • ' + last.result; let m = last.result.match(/(\d+\.\d+)%/); document.getElementById('dashPerc').innerText = m ? m[1] + '%' : 'Saved'; } }
+addSchoolSub('Mathematics', 100, ''); addSchoolSub('Science', 100, ''); addSchoolSub('English', 100, ''); addGpa(); addGpa(); addCgpa(); addCgpa(); renderCalc(); updateStats();
